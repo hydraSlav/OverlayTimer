@@ -1,3 +1,8 @@
+# Installation Instructions
+1. Download the ZIP from Assets under [Latest Release](https://github.com/hydraSlav/OverlayTimer/releases/latest)
+2. Extract the contents of the zip file into a folder (do not run from inside the zip file)
+3. Launch OverlayTimer.exe file
+
 # OverlayTimer
 A customizable overlay timer with support for sounds, keybinds and multiple windows
 
