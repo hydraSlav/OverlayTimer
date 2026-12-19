@@ -8,8 +8,7 @@ A customizable overlay timer with support for sounds, keybinds, multiple windows
 
 # Roadmap
 ## 0.7 - Overlays management 
-## 0.8 - Templates instead of built-in overlays
-## 0.9 - Auto update/installer
-## 1.0 - Sounds rework
-## 1.5 - Networking support
+## 0.8 - Templates instead of built-in overlays, Auto update/installer
+## 0.9 - Networking support
+## 1.0 - Customizations rework
 ## 2.0 - Visual overhaul
