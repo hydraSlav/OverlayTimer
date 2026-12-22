@@ -8,7 +8,7 @@
 <title>Join an OverlayTimer lobby</title>
 <!--
   The page a lobby link points to (see docs/networking.md, "Lobby links"):
-  https://hydraslav.github.io/OverlayTimer/join/#<connection string>
+  https://hydraslav.github.io/OverlayTimer/lobby/#<connection string>
   Chat apps make only http(s) links clickable; this page opens the app's own ot://<connection string> link. The part
   after the # never reaches the server. Nothing is loaded from anywhere else, and nothing is stored.
 -->
@@ -33,19 +33,21 @@
 <body>
 <main>
   <section id="ok" hidden>
-    <h1>Joining the lobby…</h1>
-    <p>OverlayTimer should open and join the lobby. If your browser asks, allow it to open OverlayTimer.</p>
-    <p><a class="button" id="open" href="#">Open in OverlayTimer</a></p>
-    <p class="small">Nothing happened? OverlayTimer may not be installed, or it's older than lobby links.
-      In OverlayTimer, use <b>Join a new lobby</b> and paste this:</p>
-    <div class="line"><code id="line"></code><button class="copy" id="copy" type="button">Copy</button></div>
-    <p class="small"><a href="https://github.com/hydraSlav/OverlayTimer/releases">Get OverlayTimer</a></p>
+    <h1>Opening OverlayTimer…</h1>
+    <p>You've been invited to an OverlayTimer lobby. If your browser asks, allow it to open OverlayTimer.</p>
+    <p><a class="button" id="open" href="#">Open again</a></p>
+    <div id="fallback" hidden>
+      <p class="small">Nothing happened? OverlayTimer may not be installed, or your browser blocked it.
+        In OverlayTimer, you can also use <b>Join a new lobby</b> and paste this:</p>
+      <div class="line"><code id="line"></code><button class="copy" id="copy" type="button">Copy</button></div>
+      <p class="small"><a href="https://github.com/hydraSlav/OverlayTimer/releases/latest">Get OverlayTimer</a></p>
+    </div>
   </section>
   <section id="bad" hidden>
     <h1>This isn't a lobby link</h1>
     <p>A lobby link ends in # and the lobby's address, like <code>#203.0.113.5/7KQX-M4RT</code>.
       Ask the host to copy it again.</p>
-    <p class="small"><a href="https://github.com/hydraSlav/OverlayTimer/releases">Get OverlayTimer</a></p>
+    <p class="small"><a href="https://github.com/hydraSlav/OverlayTimer/releases/latest">Get OverlayTimer</a></p>
   </section>
 </main>
 <script>
@@ -56,13 +58,24 @@
     var link = "ot://" + line;
     document.getElementById("ok").hidden = false;
     document.getElementById("open").href = link;
-    document.getElementById("line").textContent = line;
+    document.getElementById("line").textContent = link;
     document.getElementById("copy").onclick = function () {
-      navigator.clipboard.writeText(line).then(function () {
+      navigator.clipboard.writeText(link).then(function () {
         document.getElementById("copy").textContent = "Copied";
       });
     };
-    setTimeout(function () { location.href = link; }, 300);
+    // Opened as the page loads, and again by the button (the user, 2026-12-22, as Zoom's and Teams' join pages do): a
+    // browser may block an open the user didn't click for. A page can't tell whether the link opened anything, so
+    // "Nothing happened?" shows 3 seconds after each try (time for the browser's "Open OverlayTimer?" to come up).
+    var fallbackTimer = null;
+    function tried() {
+      document.getElementById("fallback").hidden = true;
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(function () { document.getElementById("fallback").hidden = false; }, 3000);
+    }
+    document.getElementById("open").onclick = tried;  // The link opens by the click's own action (the href).
+    tried();
+    location.href = link;
   } else {
     document.getElementById("bad").hidden = false;
   }
