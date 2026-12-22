@@ -37,12 +37,15 @@
   <section id="ok" hidden>
     <h1>Joining an OverlayTimer lobby…</h1>
     <p>You've been invited to an OverlayTimer lobby.<br>If your browser asks, allow it to open OverlayTimer.</p>
-    <p style="margin-bottom: 4em"><a class="button" id="open" href="#">Open again</a></p>
+    <p style="margin-bottom: 4em"><a class="button" id="open" href="#">Opening…</a></p>
     <div id="fallback" class="waiting">
-      <p class="small">Nothing happened? OverlayTimer may not be installed, or your browser blocked it.<br>
-        In OverlayTimer, you can also use <b>Join a new lobby</b> and paste this:</p>
+      <p class="small">Nothing happened? Possibly OverlayTimer is not installed, the browser blocked it, or you
+        cancelled the browser prompt.<br>Use the big button above to try opening again.</p>
+      <p class="small">Alternatively, connect manually through OverlayTimer by going to <b>Join a new lobby</b> and
+        pasting the connection string below:</p>
       <div class="line"><code id="line"></code><button class="copy" id="copy" type="button">Copy</button></div>
-      <p class="small"><a href="https://github.com/hydraSlav/OverlayTimer/releases/latest">Get OverlayTimer</a></p>
+      <p class="small" style="margin-top: 3em">If you do not have OverlayTimer installed,
+        <a href="https://github.com/hydraSlav/OverlayTimer/releases/latest">download the latest version here</a>.</p>
     </div>
   </section>
   <section id="bad" hidden>
@@ -69,13 +72,19 @@
     // Opened as the page loads, and again by the button (the user, 2026-12-22, as Zoom's and Teams' join pages do): a
     // browser may block an open the user didn't click for. A page can't tell whether the link opened anything, so
     // "Nothing happened?" shows 3 seconds after each try (time for the browser's "Open OverlayTimer?" to come up).
+    // The button reads "Opening..." until then, after the try on load as after a click (the user, 2026-12-22).
     var fallbackTimer = null;
+    var openButton = document.getElementById("open");
     function tried() {
       document.getElementById("fallback").className = "waiting";
+      openButton.textContent = "Opening…";
       clearTimeout(fallbackTimer);
-      fallbackTimer = setTimeout(function () { document.getElementById("fallback").className = ""; }, 3000);
+      fallbackTimer = setTimeout(function () {
+        document.getElementById("fallback").className = "";
+        openButton.textContent = "Open again";
+      }, 3000);
     }
-    document.getElementById("open").onclick = tried;  // The link opens by the click's own action (the href).
+    openButton.onclick = tried;  // The link opens by the click's own action (the href).
     tried();
     location.href = link;
   } else {
