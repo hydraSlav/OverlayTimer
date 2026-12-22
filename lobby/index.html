@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Join an OverlayTimer lobby</title>
+<!--
+  The page a lobby link points to (see docs/networking.md, "Lobby links"):
+  https://hydraslav.github.io/OverlayTimer/join/#<connection string>
+  Chat apps make only http(s) links clickable; this page opens the app's own ot://<connection string> link. The part
+  after the # never reaches the server. Nothing is loaded from anywhere else, and nothing is stored.
+-->
+<style>
+  :root { color-scheme: light dark; --accent: #2f6fdf; }
+  body { font: 16px/1.5 "Segoe UI", system-ui, sans-serif; margin: 0; display: flex; min-height: 100vh;
+         align-items: center; justify-content: center; background: Canvas; color: CanvasText; }
+  main { max-width: 34rem; padding: 2rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+  p { margin: 0 0 1rem; }
+  .button { display: inline-block; padding: .55rem 1.1rem; border-radius: .4rem; background: var(--accent);
+            color: #fff; text-decoration: none; font-weight: 600; border: 0; font: inherit; cursor: pointer; }
+  .line { display: flex; gap: .5rem; align-items: center; margin: 0 0 1rem; }
+  code { flex: 1; padding: .45rem .6rem; border-radius: .4rem; background: color-mix(in srgb, CanvasText 8%, Canvas);
+         overflow-wrap: anywhere; }
+  .small { font-size: .9rem; opacity: .8; }
+  .copy { padding: .45rem .8rem; border-radius: .4rem; border: 1px solid color-mix(in srgb, CanvasText 30%, Canvas);
+          background: Canvas; color: CanvasText; font: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="ok" hidden>
+    <h1>Joining the lobby…</h1>
+    <p>OverlayTimer should open and join the lobby. If your browser asks, allow it to open OverlayTimer.</p>
+    <p><a class="button" id="open" href="#">Open in OverlayTimer</a></p>
+    <p class="small">Nothing happened? OverlayTimer may not be installed, or it's older than lobby links.
+      In OverlayTimer, use <b>Join a new lobby</b> and paste this:</p>
+    <div class="line"><code id="line"></code><button class="copy" id="copy" type="button">Copy</button></div>
+    <p class="small"><a href="https://github.com/hydraSlav/OverlayTimer/releases">Get OverlayTimer</a></p>
+  </section>
+  <section id="bad" hidden>
+    <h1>This isn't a lobby link</h1>
+    <p>A lobby link ends in # and the lobby's address, like <code>#203.0.113.5/7KQX-M4RT</code>.
+      Ask the host to copy it again.</p>
+    <p class="small"><a href="https://github.com/hydraSlav/OverlayTimer/releases">Get OverlayTimer</a></p>
+  </section>
+</main>
+<script>
+  // address[:port] (IPv6 in [ ]), then optionally / and the lobby code, percent-encoded as the app writes it.
+  var line = location.hash.replace(/^#/, "").replace(/\/+$/, "");
+  var valid = /^[A-Za-z0-9.\-_~%:\[\]]{1,300}(\/[A-Za-z0-9.\-_~%]{0,800})?$/.test(line);
+  if (valid) {
+    var link = "ot://" + line;
+    document.getElementById("ok").hidden = false;
+    document.getElementById("open").href = link;
+    document.getElementById("line").textContent = line;
+    document.getElementById("copy").onclick = function () {
+      navigator.clipboard.writeText(line).then(function () {
+        document.getElementById("copy").textContent = "Copied";
+      });
+    };
+    setTimeout(function () { location.href = link; }, 300);
+  } else {
+    document.getElementById("bad").hidden = false;
+  }
+</script>
+</body>
+</html>
