@@ -28,6 +28,8 @@
   .copy { padding: .45rem .8rem; border-radius: .4rem; border: 1px solid color-mix(in srgb, CanvasText 30%, Canvas);
           background: Canvas; color: CanvasText; font: inherit; cursor: pointer; }
   [hidden] { display: none !important; }
+  /* Kept in the layout while hidden, so nothing moves when it shows. */
+  .waiting { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -36,7 +38,7 @@
     <h1>Joining an OverlayTimer lobby…</h1>
     <p>You've been invited to an OverlayTimer lobby.<br>If your browser asks, allow it to open OverlayTimer.</p>
     <p style="margin-bottom: 4em"><a class="button" id="open" href="#">Open again</a></p>
-    <div id="fallback" hidden>
+    <div id="fallback" class="waiting">
       <p class="small">Nothing happened? OverlayTimer may not be installed, or your browser blocked it.<br>
         In OverlayTimer, you can also use <b>Join a new lobby</b> and paste this:</p>
       <div class="line"><code id="line"></code><button class="copy" id="copy" type="button">Copy</button></div>
@@ -69,9 +71,9 @@
     // "Nothing happened?" shows 3 seconds after each try (time for the browser's "Open OverlayTimer?" to come up).
     var fallbackTimer = null;
     function tried() {
-      document.getElementById("fallback").hidden = true;
+      document.getElementById("fallback").className = "waiting";
       clearTimeout(fallbackTimer);
-      fallbackTimer = setTimeout(function () { document.getElementById("fallback").hidden = false; }, 3000);
+      fallbackTimer = setTimeout(function () { document.getElementById("fallback").className = ""; }, 3000);
     }
     document.getElementById("open").onclick = tried;  // The link opens by the click's own action (the href).
     tried();
